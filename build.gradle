@@ -1,49 +1,32 @@
-// この場所はアプリの開発がすすむにつれ、Versionをアップしたり、使用するパッケージの追加をしたりする場所
-// 作業によって、パッケージの追加は「dependencies」にしていく
-
-
 plugins {
-	id 'java'
-	id 'org.springframework.boot' version '3.5.5'
-	id 'io.spring.dependency-management' version '1.1.7'
+    id 'java'
+    id 'org.springframework.boot' version '3.3.5'
+    
+    id 'io.spring.dependency-management' version '1.1.6'
 }
-
-
+    
 group = 'com.example'
 version = '0.0.1-SNAPSHOT'
 description = 'Demo project for Spring Boot'
 
 java {
-	toolchain {
-		languageVersion = JavaLanguageVersion.of(24)
-	}
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(24)
+    }
 }
 
-
 repositories {
-	mavenCentral()
-	// 何故、Gradleを使うのにmevenCentral()なのか？
-	// Gradleは「ビルドツール」
-	// mavenCentral()は「ライブラリを置いてある倉庫（リポジトリ）」
-	// ツールと倉庫は別物
-	// Gradle は Maven と同じ 依存管理の仕組み を理解できるように作られています。
-    // だから、「Mavenの倉庫（Maven Central）」を利用できるんです。
-    // つまり：
-    // Gradle（ビルド担当）が Maven Central（倉庫）に行ってライブラリを取ってくる
-    // という構図です。
+    mavenCentral()
 }
 
 dependencies {
-	// プログラムを動かす為に必要な外部のライブラリやモジュールの一覧のこと
-	implementation 'org.springframework.boot:spring-boot-starter-web'
-	// implementation 実装（このライブラリのプロジェクトで使いますよ、という意味）
-	testImplementation 'org.springframework.boot:spring-boot-starter-test'
-	// testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-	implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
-	// 「thymeleaf」テンプレートエンジン。コントローラー（Java）から渡されたデータをHTMLに埋め込んで表示する仕組み。
-	// この1行で「Spring BootでHTMLを表示できるようにする魔法の設定」
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    runtimeOnly 'org.postgresql:postgresql:42.7.3'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
 }
 
 tasks.named('test') {
-	useJUnitPlatform()
+    useJUnitPlatform()
 }
