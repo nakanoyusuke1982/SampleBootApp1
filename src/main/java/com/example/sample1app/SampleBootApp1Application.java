@@ -44,7 +44,7 @@ public class SampleBootApp1Application {
 
 
 // ➃RequestMappingメソッド（ルートURLの処理）
-@RequestMapping("/")
+@RequestMapping("/test")
 // 指定したURL（ここでは /）にアクセスがあった場合に実行されることを示す
 public String index(
 	// このメソッドが文字列(HTML)を返すことを示す
