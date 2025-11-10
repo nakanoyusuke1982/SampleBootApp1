@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title th:text="${title}">Edit Page</title>
+    <!-- Java側（Controller）でセットしたtitle変数の内容を、HTMLの<title>に反映する -->
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+</head>
+<body class="container">
+<h1 class="display-4 mb-4" th:text="${title}"></h1>
+<p th:text="${msg}"></p>
+<!-- ${title}⇒Controllerで指定したタイトルを表示 -->
+ <!-- ${msg}⇒メッセージを表示 -->
+
+<form method="post" action="/edit" th:object="${formModel}">
+    <!-- method="post"⇒フォームの送信時はPOSTメソッドで送る（データ更新） -->
+     <!-- action="/edit"⇒/edit URLに送信される（HelloControllerのPOSTメソッドが受け取る） -->
+      <!-- th:object="${formModel}"⇒このフォームがJavaのPersonオブジェクトと対応することを指定 -->
+       <!-- つまりこの行で、「フォーム全体＝Personオブジェクトの入れ物ですよ」とSpringに教えている -->
+    <input type="hidden" name="id" th:value="*{id}" />
+    <!-- hidden⇒画面には見えないけどサーバーに送信される -->
+     <!-- *{id}⇒現在編集中のPersonのID（DBの主キー）を自動でセットする -->
+      <!-- 例）id=3の人を編集するなら<input type="hidden" name="id" value="3">に変換される -->
+    <div class="mb-3">
+        <label for="name" class="form-label">Name</label>
+        <input type="text" class="form-control" name="name" th:value="*{name}" />
+        <!-- th:value="*{name}"⇒formModel.nameの値（例：Taro）を自動でフォームに表示する" -->
+    </div>
+    <div class="mb-3">
+        <label for="name" class="form-label">Mail</label>
+        <input type="text" class="form-control" name="mail" th:value="*{mail}" />
+        <!-- DBに保存されているmailフィールドの値を表示 -->
+    </div>
+    <div class="mb-3">
+        <label for="name" class="form-label">Age</label>
+        <input type="number" class="form-control" name="age" th:value="*{age}" />
+        <!-- 数値入力用のフィールド（例）39 -->
+         <!-- type="number"にすることで数字入力用ＵＩになる -->
+    </div>
+    <div class="mb-3">
+        <label for="memo" class="form-label">Memo</label>
+        <textarea class="form-control" name="memo" th:text="*{memo}"></textarea>
+        <!-- textarea⇒複数行テキスト入力 -->
+         <!-- th:text="*{memo}"⇒formModel.memoの内容（例：〇〇など） を中に表示-->
+    </div>
+    <input type="submit" class="btn btn-primary" value="Update"/>
+    <!-- Bootstrapの青いボタンが表示され、押すと/editにPOST送信される -->
+</form>
+    
+</body>
+</html>

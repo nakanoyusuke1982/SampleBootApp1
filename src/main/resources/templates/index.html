@@ -5,14 +5,27 @@
     <meta http-equiv="Content-Type"
     content="text/html; charset=UTF-8 /">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- BootstrapというCSSフレームワークを読み込んで、見た目を整えるためにつかう -->
 </head>
 <body class="container">
+    <!-- Bootstrapのcontainerクラスを使って、全体を中央寄せ＆余白を持たせるレイアウトにしていきます -->
     <h1 class="display-4 mb-4" th:text="${title}"> </h1>
     <p th:text="${msg}"></p>
+    <!-- タイトルとメッセージの表示部分。SpringのControllerで渡した"title"の値をここに表示する -->
+     <!-- thymeleafを使う -->
+      <!-- Controllerではmav.addObject("title", "Hello page.")とmav.addObject("msg", "this is JPA sample data.")-->
+       <!-- これを渡している -->
    <form method="post" action="/" th:object="${formModel}">
+    <!-- method="post"⇒フォームを送信するときは「POStリクエスト」で送る（データを登録・送信する目的） -->
+    <!-- action="/"⇒「/」というURL（=ControllerのPOSTメソッド）に送信 -->
+    <!-- th:object=${formModel} ⇒SpringのModelにある"formModel"オブジェクト（=Person）と紐づける-->
     <div class="mb-3">
         <label for="name" class="form-label">Name</label>
         <input type="text" class="form-control" name="name" th:value="*{name}" />
+        <!-- <input name="name"> ⇒フォームの値が「name」というキーでサーバーへ送信される-->
+        <!-- th:value"*{name}" ⇒ formModel(Person)のnameフィールドの値を反映 -->
+        <!-- つまり、もしPersonにすでに名前が入っていれば、その値が自動で表示される仕組み（更新フォームなどでも利用できる） -->
+        <!-- 同じ様にmail, age, memoもPersonのフィールドに対応している -->
     </div>
     <div class="mb-3">
         <label for="name" class="form-label">Mail</label>
@@ -27,6 +40,8 @@
         <textarea class="form-control" name="memo" th:text="*{memo}"></textarea>
     </div>
         <input type="submit" class="btn btn-primary"value="Create"/>
+        <!-- 「Create」ボタンを押すと、入力内容がPOSTでサーバーに送信される -->
+         <!-- Controller側ではform()メソッドが呼ばれ、repository.saveAndFlush（person）によってデータベースに保存される -->
         </form>
         
         <table class="table">
@@ -39,13 +54,15 @@
                     <td th:text="${item.name}"></td>
                     <td th:text="${item.mail}"></td>
                     <td th:text="${item.age}"></td>
-
+                    <!-- th:each="item : ${data}" ⇒ Controllerで渡した"data"(List<Person>)を繰り返し表示する-->
+                        <!-- つまり、repository.findAll()の結果（全データ）を1行ずつ出力する -->
+                         <!-- th:text="${item.name}" ⇒ 1件分のPersonのnameフィールドを表示する。同様にid, mail, ageも -->
                 </tr>
             </tbody>
         </table>
    
    
-    <pre th:text="${data}"></pre>
+    
     <!-- データリストなど整形されたまま（改行含めて）表示する -->
      <!-- preタグは「整形済テキスト（preformatted）の略で、改行や空白をそのまま画面に出したいときに使う」 -->
 
