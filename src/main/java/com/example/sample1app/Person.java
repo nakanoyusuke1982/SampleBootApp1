@@ -1,5 +1,6 @@
 package com.example.sample1app;
 
+
 // このクラスは「Javaのオブジェクト」と「データベースのテーブル」を繋ぐための設計図。
 // Javaの中ではPersonというオブジェクト、データベースの中ではpeopleというテーブル。
 // この2つを自動でリンクしてくれる。
@@ -10,11 +11,40 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.Email;
+// メールアドレスかどうかを自動チェックするアノテーションを使うための宣言
+import jakarta.validation.constraints.Max;
+// 最大値を制限するアノテーション
+import jakarta.validation.constraints.Min;
+// 最小限を制限するアノテーション
+import jakarta.validation.constraints.NotBlank;
+// 空文字（""）やスペースだけを禁止するアノテーション
+import jakarta.validation.constraints.NotNull;
+// null（値が入っていない状態）を禁止するアノテーション
+import jakarta.persistence.NamedQuery;
+import jakarta.persistence.NamedQueries;
+
 
 @Entity
 // 「このクラスがデータベースのテーブルと対応しているエンティティ（実態）です」とJPAに教えるアノテーション
 @Table(name="people")
 // 「テーブル名」を明示的に指定している
+@NamedQueries({
+    @NamedQuery(
+    name="findWithName",
+    query="from Person where name like :fname"
+),
+// 「findWithName」という名前の検索ルールを登録する
+// この検索ルールは、Person テーブルの中から“name が :fname に似ている人” を探すクエリ（命令文）です。
+// 「:fname」とは⇒クエリの パラメータ（値を後で入れる穴）。Java側で好きな値をセットして使える
+
+@NamedQuery(
+    name="findByAge", query="from Person where age >= :min and age < :max"
+)
+})
+
+
+
 public class Person {
 
     @Id
@@ -28,18 +58,24 @@ public class Person {
     @Column
     // そのフィールドがテーブルの「列（カラム）」に対応するを示す
     // オプションで「length」「nullable」「name」の属性を設定できる
+    @NotNull
     private long id;
 
     @Column(length = 50, nullable = false)
+    @NotBlank
     private String name;
 
     @Column(length = 200, nullable = true)
+    @Email
     private String mail;
 
     @Column(nullable = true)
+    @Min(0)
+    @Max(200)
     private Integer age;
 
     @Column(nullable = true)
+    @Phone(onlyNumber=true)
     private String memo;
 
     // これは「カプセル化（encapsulation）」という考え方です。

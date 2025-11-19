@@ -1,13 +1,15 @@
 package com.example.sample1app.repositories;
 // Javaでは同じプロジェクト内でも機能ごとにフォルダを分けるのが一般的
 // repositoriesは「リポジトリ層」（データアクセス層）をまとめる場所
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import com.example.sample1app.Person;
-import java.util.List;
+
 
 
 @Repository
@@ -18,5 +20,13 @@ public interface PersonRepository extends JpaRepository<Person, Long> {
     // を指定している。つまり「PersonテーブルのレコードをLong型のIDで管理するリポジトリ」です。
     // JpaRepositoryを継承することでSQLを書かずにデータベース操作が可能になる。
     // PersonRepositoryというのは、Sprring Data JPA（データアクセス層）の仕組みを使って、データベースの操作（CRUD）を自動で行えるようにするクラス
-    
-}
+    @Query("SELECT d FROM Person d ORDER BY d.name")
+    List<Person> findAllOrderByName ();
+      
+    public Optional<Person> findById(Long name);
+      public List<Person> findByNameLike(String name);
+      public List<Person> findByIdNotNullOrderByIdDesc();
+      public List<Person> findByAgeGreaterThan(Integer age);
+      public List<Person> findByAgeBetween(Integer age1, Integer age2);
+    }
+
