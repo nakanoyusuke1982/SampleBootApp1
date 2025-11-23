@@ -14,6 +14,10 @@ import jakarta.persistence.Query;
 import org.hibernate.annotations.processing.SQL;
 import org.springframework.stereotype.Repository;
 
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Root;
+
 @Repository
 // このクラスが「データベースアクセス専用クラス」であることをSpringに知らせるアノテーション。
 // Springが自動的にこのクラスをスキャンして、DI（依存性注入）できるようにします。
@@ -36,21 +40,22 @@ public class PersonDAOPersonImpl implements PersonDAO<Person> {
 
     @Override
     public List<Person> getAll() {
-        Query query = entityManager.createQuery("from Person");
-        // Query query = entityManager.createQuery("from Person");
-        // JPQL（Java Persistence Query Language）を使ってクエリを作成。
-        // "from Person" は SQL の SELECT * FROM person に相当します。
-        // Person は Java のエンティティクラス（@Entity で定義されているクラス）です。
-        @SuppressWarnings("unchecked")
-        // query.getResultList() が「型安全ではない」と警告されるため、それを無視する指示です。（Javaのジェネリクスの仕様によるものです）
-        List<Person> list = query.getResultList();
-        // クエリを実行して、結果を List<Person> 型で取得します。
-        // Listの中には、DBテーブル「people（Personに対応する）」の全レコードが入ります。
-        entityManager.close();
-        // EntityManagerを閉じる処理。
+        List<Person> list = null;
+        CriteriaBuilder builder = entityManager.getCriteriaBuilder();
+        // CriteriaBuilder を取得。 「検索条件を組み立てる工場（Builder）」WHERE句や ORDER BY を作るためのオブジェクト
+        CriteriaQuery<Person> query = builder.createQuery(Person.class);
+        // CriteriaQuery を作成。　「Person を検索するクエリ（SQLの設計図）」を作る
+        Root<Person> root = query.from(Person.class);
+        // 検索対象のテーブル（エンティティ）を指定。　
+        // FROM Person の意味。　SQLで言うと：「SELECT * FROM people」の people に当たる部分が root（ルート）
+        query.select(root).orderBy(builder.asc(root.get("name")));
+        // SELECT 句を決める。　「全カラムを取得します」という意味　JPQL で言うと： 「select p from Person p」
+        list = (List<Person>)entityManager
+            .createQuery(query)
+            .getResultList();
+        // クエリを実行して結果を取得
+        // 実際に DB に問い合わせて、全件取得してリストに入れる
         return list;
-        // DBから取得した全レコードを返します。コントローラなどで受け取って、画面表示に使うことができます。
-
     }
 
     // ★★★ findById の実装 追加 ★★★
@@ -91,24 +96,13 @@ public class PersonDAOPersonImpl implements PersonDAO<Person> {
 
     @Override
     public List<Person> find(String fstr){
-        // fstr → 画面から入力された検索文字（ID かもしれないし、名前かもしれないし、メールの一部かもしれない）
-        // 例）fstrは検索文字（例：山田、taro、10など）
-        // List<Person> → 検索結果を複数件返す
-
-        // DAO（データアクセサ）クラスのメソッド
-        // 検索文字 fstr を受け取る
-        // 検索結果として List<Person> を返す
+        CriteriaBuilder builder = entityManager.getCriteriaBuilder();
+        CriteriaQuery<Person> query =builder.createQuery(Person.class);
+        Root<Person> root = query.from(Person.class);
+        query.select(root).where(builder.equal(root.get("name"), fstr));
         List<Person> list = null;
-        // 検索結果を格納するリスト
-            Query query = entityManager
-                .createNamedQuery("findWithName")
-                // 名前検索クエリを呼び出す
-                // NamedQuery「findWithName」を実行
-                .setParameter("fname", "%" + fstr + "%");
-                // Like検索用に値をセット
-                // これは SQL の LIKE 用キーワード　例：fstr = "田" → "%田%"
-            list = query.getResultList();
-            return list;
+        list = (List<Person>) entityManager.createQuery(query).getResultList();
+        return list;
     }
     
     @SuppressWarnings("unchecked")
@@ -121,4 +115,41 @@ public class PersonDAOPersonImpl implements PersonDAO<Person> {
             .getResultList(); 
     }
 
+
+    // 「データベースから指定ページのレコードだけを取り出すメソッド」
+    // 1ページ＝2件、page=0 → 最初の2件、page=1 → 次の2件、page=2 → また次の2件
+    // というように、ページ番号 × 1ページあたりの件数で DB の取り出し位置を決めている処理
+    @Override
+    public List<Person> getPage(int page, int limit){
+        // メソッドの宣言
+        // PersonDAO インターフェースで宣言されている getPage を “実装しています” の意味（@Override）
+        // page … 何ページ目か
+        // limit … 1ページあたりの表示件数
+        // 戻り値は Person のリスト
+        int offset = page * limit;
+        // offset（取り出しの開始位置）を計算
+        // offsetとは？　SQL の OFFSET（何件目から始めるか）に使う
+        CriteriaBuilder builder = entityManager.getCriteriaBuilder();
+        // CriteriaBuilder を取得
+        // CriteriaBuilder とは？　SQL を Java のコードだけで組み立てるための “工場”。　WHERE、ORDER BY などの条件を作るために使う
+        CriteriaQuery<Person> query = builder.createQuery(Person.class);
+        // CriteriaQuery を作る
+        // Person を検索するクエリの「設計図」を作る。SQL で言うと SELECT * FROM people の 骨組みを作る
+        Root<Person> root = query.from(Person.class);
+        // 検索対象テーブル（FROM句）を指定
+        // 「Person テーブルを検索対象にします」という宣言。SQL の FROM people に相当
+        query.select(root);
+        // SELECT で何を取得するか決める
+        // 意味⇒「Person の全カラムを取得します」
+        return (List<Person>)entityManager
+            .createQuery(query)
+            .setFirstResult(offset)
+            .setMaxResults(limit)
+            .getResultList(); 
+            // クエリを実行してページング処理を行う
+            // createQuery(query)　⇒　CriteriaQuery をもとに SQL を実際に生成する
+            // setFirstResult(offset)　⇒　SQL の OFFSET に相当。取り出し開始位置を指定する
+            // setMaxResults(limit)　⇒　1ページあたりに何件取るか（LIMIT）
+            // getResultList()　⇒　実際に DB に問い合わせて結果を List<Person> として取得する
+    }
 }

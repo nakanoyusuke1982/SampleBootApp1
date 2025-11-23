@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import com.example.sample1app.Person;
+import org.springframework.data.repository.query.Param;
 
 
 
@@ -28,5 +29,8 @@ public interface PersonRepository extends JpaRepository<Person, Long> {
       public List<Person> findByIdNotNullOrderByIdDesc();
       public List<Person> findByAgeGreaterThan(Integer age);
       public List<Person> findByAgeBetween(Integer age1, Integer age2);
+
+    @Query("from Person where age > :min and age < :max")
+    public List<Person> findByAge(@Param("min") int min, @Param("max") int max);
     }
 

@@ -5,6 +5,7 @@ package com.example.sample1app;
 // Javaの中ではPersonというオブジェクト、データベースの中ではpeopleというテーブル。
 // この2つを自動でリンクしてくれる。
 
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -24,6 +25,9 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.persistence.NamedQuery;
 import jakarta.persistence.NamedQueries;
 
+import java.util.List;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.OneToMany;
 
 @Entity
 // 「このクラスがデータベースのテーブルと対応しているエンティティ（実態）です」とJPAに教えるアノテーション
@@ -77,6 +81,18 @@ public class Person {
     @Column(nullable = true)
     @Phone(onlyNumber=true)
     private String memo;
+
+    @OneToMany(mappedBy="Person")
+    @Column(nullable = true)
+    private List<Message> messages;
+
+    public List<Message> getMessage() {
+        return messages;
+    }
+
+    public void setMessages(List<Message> messages) {
+        this.messages = messages;
+    }
 
     // これは「カプセル化（encapsulation）」という考え方です。
     // フィールドを private にして外部から直接触れないようにし、代わりに安全にアクセスするためのメソッドを用意します。

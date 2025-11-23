@@ -47,17 +47,20 @@ public class HelloController {
         @RequestMapping(value = "/find", method=RequestMethod.POST)
         // 「/find に POST（検索ボタン押下）した時に動く処理」
         public ModelAndView search (HttpServletRequest request, ModelAndView mav) {
+            // HttpServletRequest request ⇒　画面から送られてきた値（POSTデータ）を受け取るためのオブジェクト
+            // ModelAndView mav　⇒　画面に渡すデータ（タイトル・メッセージ・検索結果など）を詰める箱
             mav.setViewName("find");
+            // まず最初にビュー名をセット
+            // この処理の結果は find.html に返される
             String param = request.getParameter("find_str");
+            // 画面から送られた検索文字を取り出す
+            // HTMLフォームの <input name="find_str"> に入力された値を取り出す
             if(param == ""){
                 mav = new ModelAndView("redirect:/find");
+                // 入力が空文字だったらリダイレクト
+                // 検索ボックスが空欄なら検索画面に戻す
             } else {
-                String[] params = param.split(",");
-                mav.addObject("title", "Find result");
-                mav.addObject("msg", "「" + param + "」の検索結果");
-                mav.addObject("value", param);
-                List<Person> list = dao.findByAge(
-                    Integer.parseInt(params[0]), Integer.parseInt(params[1]));
+                List<Person> list = dao.find(param);
                 mav.addObject("data", list);
             }
             return mav;
@@ -103,7 +106,7 @@ public class HelloController {
             mav.setViewName("index");
             mav.addObject("title", "Hello page");
             mav.addObject("msg", "this is JPA sample data.");
-            List<Person> list = repository.findAllOrderByName();
+            List<Person> list = dao.getAll();
             mav.addObject("data",list);
             return mav;
         }
@@ -223,6 +226,42 @@ public ModelAndView remove(@RequestParam long id, ModelAndView mav) {
 // delete.htmlのフォームからPOSTを送信されると呼ばれる
 // 指定されたidレコードを削除
 // 削除後、トップページに戻る
+
+
+// このメソッドは
+// /page/◯ にアクセスした時に
+// 「◯ページ目の Person データ」を
+// データベースから取り出して
+// find.html に表示する
+// という ページング（page番号によるデータ分割）用の処理
+@RequestMapping(value = "/page/{page}", method = RequestMethod.GET)
+// ルーティング設定（リクエストの受付窓口）
+// このブラウザが /page/0 や /page/1 などにアクセスするとこのメソッドが実行される
+// {page} は URL の一部を変数として受け取れる仕組みです。　例）　/page/3 → page = 3　/page/0 → page = 0
+public ModelAndView index(ModelAndView mav, @PathVariable int page) {
+    // メソッド宣言
+    // ModelAndView mav　⇒　画面に渡すデータ・画面名などを詰める “箱”
+    // @PathVariable int page　⇒　/page/{page} の {page} を変数として受け取る。　例）/page/2 → page = 2　/page/0 → page = 0
+    mav.setViewName("find");
+    // 表示する画面を指定
+    // このメソッドの処理が終わったら find.html に画面を表示 する。
+    mav.addObject("msg", "Personのサンプルです。");
+    // 画面へメッセージを渡す
+    // Thymeleaf（find.html）側で ${msg} として表示できる。
+    int num = 2;
+    // 1ページあたりの表示件数を決める
+    // 「1ページに表示する件数は 2 件です」というルール
+    Iterable<Person> list = dao.getPage(page, num);
+    // DAO（データアクセス）を使ってデータを取得
+    // getPage(page, num) の意味
+    // page … 何ページ目か（0,1,2…）
+    // num … 1ページあたりの件数（ここでは2）
+    // DAO 内で offset を計算して DB から必要な件数だけ取り出している
+    mav.addObject("data", list);
+    // 取得したデータを画面に渡す
+    // これにより、find.html で ${data} として検索結果が使えるようになる。
+    return mav;
+}
 
 
 }
