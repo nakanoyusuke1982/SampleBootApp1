@@ -1,0 +1,90 @@
+<!--  この HTML は Thymeleaf（テンプレートエンジン）＋ Spring Boot を使って、
+・メッセージの登録フォーム
+・登録されたメッセージ一覧
+・Person と紐づくデータの表示
+を行う画面です。コードの 1行ずつ・ブロックごとに意味を丁寧に解説します。-->
+
+<!-- 【全体の役割】
+この画面は Message（投稿）を
+・新規登録する
+・一覧表示する（Message + Person の情報付き）
+ためのページです。
+
+Message と Person は ManyToOne で繋がっていて
+item.person.name によって 投稿者名 も表示できるようになっています。 -->
+
+<!DOCTYPE HTML>
+<html>
+<head>
+    <title th:text="${title}"></title>
+    <!-- ➀画面タイトル部分 -->
+    <!-- messageController.javaの mav.addObject("title", "Message Board")と連動している-->
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+</head>
+
+<body class="container">
+    <h1 class="display-4 mb-4" th:text="${title}"></h1>
+    <p th:text="${msg}"></p>
+    <!-- ➁見出しとメッセージ表示 -->
+    <!--Spring側から渡された値を画面に表示 mav.addObject("msg", "Messageのサンプルです。")と連動している  -->
+
+    <form method="post" action="./" th:object="${formModel}">
+        <!-- ➂フォームの役割 -->
+         <!--POSTで「現在のURLに」送信
+         action="./" の「.」は “このページ自身に送る” という意味
+　　　　　→ Spring Bootの @PostMapping が受け取る
+　　　　  th:object="${formModel}"
+　　　　　フォームの入力値を Message オブジェクト（formModel）に自動で詰める 仕組み  -->
+        <div class="mb-3">
+            <label for="content" class="form-label">Content</label>
+            <input type="text" class="form-control me-1"
+                   name="content" th:value="*{content}" />
+        <!-- ➃ Content 入力欄-->
+         <!-- 入力された content を Message.content に自動で入れる「*{}」は th:object の中身を指す。 -->
+        </div>
+
+        <div class="mb-3">
+            <label for="person" class="form-label">Person ID</label>
+            <input type="number" class="form-control me-1"
+                   name="person" th:value="*{person}" />
+        <!-- ➄Person ID 入力欄 -->
+        <!-- Message.person に Person の ID を直接入れる のではなくSpring側で person の ID を解釈し、適切な Person オブジェクトに変換してセットされる。
+        例：入力 3 → person_id=3 の Person を紐付ける
+　　　　 これは JPA が自動で外部キーのPersonを特定するため。 -->
+        </div>
+
+        <div class="mb-3">
+            <input type="submit" class="btn btn-primary px-4"
+                   value="Send" />
+                   <!-- ➅送信ボタン -->
+                    <!-- クリックすると→ POST /現在のURL に送られる→ Controller で Message オブジェクトが生成される。 -->
+        </div>
+    </form>
+
+    <table class="table">
+        <!-- ➆ 一覧テーブル-->
+         <!-- ${data} に渡された Message の一覧を繰り返して表示する -->
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Content</th>
+                <th>Name</th>
+                <th>DateTime</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="item : ${data}">
+                <td th:text="${item.id}"></td>
+                <td th:text="${item.content}"></td>
+                <td th:text="${item.person.name}"></td>
+                <!-- ここが超重要！
+                item.person → Message につながった Person オブジェクト
+                .name → Person の name フィールド -->
+                <td th:text="${item.datetime}"></td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>

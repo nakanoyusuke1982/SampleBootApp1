@@ -1,0 +1,52 @@
+<!-- 240ページから241ページまで -->
+<!-- このHTMLは、Spring Boot + Thymeleaf（テンプレートエンジン） で使われる「ビュー（画面）」のサンプルです。
+つまり、Spring側（JavaのController）で作ったデータを画面に表示するためのテンプレートです。 -->
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title th:text="${title}"></title>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- CSSフレームワーク「Bootstrap 5」を読み込むことで、見た目を簡単に整えます。 -->
+</head>
+
+<body class="container">
+    <h1 class="display-4 mb-4" th:text="${title}"></h1>
+    <!-- 見出しに ${title}（コントローラから渡されたタイトル文字列）を表示。 -->
+    <p th:text="${msg}"></p>
+    <!-- メッセージ（説明文など）を表示。たとえば "Personのサンプルです。" など。 -->
+
+    <form method="post" action="/find">
+        <!-- 検索フォーム。入力された文字を /findにPOS 送信します。Spring側のコントローラで @RequestMapping("/find") が受け取ります。 -->
+        <div class="input-group">
+            <input type="text" class="form-control me-1" name="find_str" th:value="${value}" />
+            <!-- 検索文字列を入力するテキストボックス。name="find_str" がリクエストパラメータ名になります。th:value="${value}" で前回の検索文字を再表示できます。 -->
+            <span class="input-group-btn">
+                <input type="submit" class="btn btn-primary px-4" value="Click" />
+                <!-- 「Click」ボタンを押すとフォームが送信される。Bootstrapの btn btn-primary で青いボタンに。 -->
+            </span>
+        </div>
+    </form>
+
+    <table class="table">
+        <thead>
+            <tr><th>ID</th><th>Name</th><th>Mail</th><th>Age</th></tr>
+        </thead>
+        <tbody>
+            <tr th:each="item : ${data}">
+                <td th:text="${item.id}"></td>
+                <td th:text="${item.name}"></td>
+                <td th:text="${item.mail}"></td>
+                <td th:text="${item.age}"></td>
+                <!-- th:each="item : ${data}"
+                data（コントローラから渡された List<Person>）をループで回します。
+                1件ずつ item に入っていきます。
+                ${item.id}, ${item.name}, ${item.mail}, ${item.age}
+                Person オブジェクトの各フィールド値を取り出して表示。
+                結果として、データベースに登録されている全Personの一覧が表になります。 -->
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>

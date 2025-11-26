@@ -42,6 +42,10 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
 	// 「thymeleaf」テンプレートエンジン。コントローラー（Java）から渡されたデータをHTMLに埋め込んで表示する仕組み。
 	// この1行で「Spring BootでHTMLを表示できるようにする魔法の設定」
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+	runtimeOnly 'org.postgresql:postgresql'
+	implementation 'org.springframework.boot:spring-boot-starter-validation'
+
 }
 
 tasks.named('test') {

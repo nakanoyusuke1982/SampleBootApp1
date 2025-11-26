@@ -3,12 +3,100 @@
 <head>
     <title>top page</title>
     <meta http-equiv="Content-Type"
-    content="text/html; charset=UTF-8 /">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    content="text/html; charset=UTF-8">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- BootstrapというCSSフレームワークを読み込んで、見た目を整えるためにつかう -->
 </head>
 <body class="container">
-    <h1 class="display-4">Hello page</h1>
-    <p class="msg">this is smaple page.</p>
-    
+    <!-- Bootstrapのcontainerクラスを使って、全体を中央寄せ＆余白を持たせるレイアウトにしていきます -->
+    <h1 class="display-4 mb-4" th:text="${title}"> </h1>
+    <p th:text="${msg}"></p>
+    <!-- タイトルとメッセージの表示部分。SpringのControllerで渡した"title"の値をここに表示する -->
+     <!-- thymeleafを使う -->
+      <!-- Controllerではmav.addObject("title", "Hello page.")とmav.addObject("msg", "this is JPA sample data.")-->
+       <!-- これを渡している -->
+   <form method="post" action="/" th:object="${formModel}">
+   <!--method="POST"⇒フォームを送信するときにPOSTリクエストとして送る（新規登録や更新用）。 -->
+   <!-- action="/"⇒/データを送信する（Controllerで渡されたオブジェクト（Person）をフォームと紐づけ -->
+    <!-- └これにより、th:value="*{name}"のように簡単にオブジェクトのプロパティを扱える -->
+   <div class="mb-3">
+        <label for="name" class="form-label">Name</label>
+        <input type="text" class="form-control" name="name" th:value="*{name}" th:errorclass="err"/>
+        <div th:if="${#fields.hasErrors('name')}" th:errors="*{name}" th:errorclass="err">
+      <!--<label> … ラベル（項目名）。
+　　  <input> … 名前を入力するテキストボックス。 --> 
+     <!-- th:value="*{name}" → Personオブジェクトのnameフィールドの値を表示または送信。 -->
+     <!-- th:errorclass="err" → エラー時にこの入力欄にCSSクラスerrを付与。 -->
+     <!-- <div th:if="${#fields.hasErrors('name')}"> … nameにエラーがあるときだけこの要素を表示。 -->
+     <!-- th:errors="*{name}" → エラーメッセージ（例：「空白は許可されていません」など）。  --> 
+        </div>
+   </div>
+
+
+   <div class="mb-3">
+        <label for="mail" class="form-label">Mail</label>
+        <input type="text" class="form-control" name="mail" th:value="*{mail}" th:errorclass="err"/>
+        <div th:if="${#fields.hasErrors('mail')}" th:errors="*{mail}" th:errorclass="err">
+      </div>
+   </div>
+   
+   <div class="mb-3">
+        <label for="name" class="form-label">Age</label>
+        <input type="number" class="form-control" name="age" th:value="*{age}" th:errorclass="err"/>
+        <div th:if="${#fields.hasErrors('age')}" th:errors="*{age}" th:errorclass="err">
+      </div> 
+   </div>
+   
+   <div class="mb-3">
+        <label for="memo" class="form-label">Memo</label>
+        <textarea class="form-control" name="memo" th:text="*{memo}"></textarea>
+        <div th:if="${#fields.hasErrors('memo')}"
+            th:errors="*{memo}" th:errorclass="err">
+        </div>
+   </div> 
+
+   <input type="submit" class="btn btn-primary"value="Create"/>
+        <!-- 「Create」ボタンを押すと、入力内容がPOSTでサーバーに送信される -->
+         <!-- Controller側ではform()メソッドが呼ばれ、repository.saveAndFlush（person）によってデータベースに保存される -->
+
+   </form>
+        
+        <table class="table">
+            <thead>
+                <tr><th>ID</th><th>Name</th><th>Mail</th><th>Age</th><th>Messages</th></tr>
+            </thead>
+            <tbody>
+                <tr th:each="item : ${data}">
+                    <td th:text="${item.id}"></td>
+                    <td th:text="${item.name}"></td>
+                    <td th:text="${item.mail}"></td>
+                    <td th:text="${item.age}"></td>
+                    <!-- th:each="item : ${data}" ⇒ Controllerで渡した"data"(List<Person>)を繰り返し表示する-->
+                        <!-- つまり、repository.findAll()の結果（全データ）を1行ずつ出力する -->
+                         <!-- th:text="${item.name}" ⇒ 1件分のPersonのnameフィールドを表示する。同様にid, mail, ageも -->
+                         <td> 
+                         <ul th:each="msg : ${item.messages}">
+                            <li th:text="${msg.content}"></li>
+                            <!--➀  item.messages の意味
+                            item は、親のループ（th:each="item : ${data}"）で取り出した Person オブジェクトの1件
+                            item.messages は、その Person が持っている メッセージ一覧（List<Message>）-->
+                            <!--➁ th:each="msg : ${item.messages}"
+                            「item.messages を 1件ずつ取り出して msg に代入してループする」 -->
+                            <!--➂<li th:text="${msg.content}"></li>
+                             msg は 1件の Message オブジェクトなので、その Person が投稿したメッセージ内容を一覧表示している：-->
+
+                             <!--全体の流れを簡単にまとめると
+                               item.messages　⇒　その人（Person）が持つメッセージ一覧
+                               th:each="msg : ${item.messages}"　⇒　メッセージを1つずつ取り出してループ
+                               ${msg.content}　⇒　メッセージの本文-->
+
+                               <!-- 結論
+                                 この部分は：「その人が持っている複数の Message を1つずつ取り出して、本文をリスト表示する」
+                                という構文です。-->
+                          </ul>
+                          </td>
+                </tr>
+            </tbody>
+        </table>
 </body>
 </html>
