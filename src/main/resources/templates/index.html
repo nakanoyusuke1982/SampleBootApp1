@@ -63,7 +63,7 @@
         
         <table class="table">
             <thead>
-                <tr><th>ID</th><th>name</th><th>Mail</th><th>Age</th></tr>
+                <tr><th>ID</th><th>Name</th><th>Mail</th><th>Age</th><th>Messages</th></tr>
             </thead>
             <tbody>
                 <tr th:each="item : ${data}">
@@ -74,21 +74,29 @@
                     <!-- th:each="item : ${data}" ⇒ Controllerで渡した"data"(List<Person>)を繰り返し表示する-->
                         <!-- つまり、repository.findAll()の結果（全データ）を1行ずつ出力する -->
                          <!-- th:text="${item.name}" ⇒ 1件分のPersonのnameフィールドを表示する。同様にid, mail, ageも -->
+                         <td> 
+                         <ul th:each="msg : ${item.messages}">
+                            <li th:text="${msg.content}"></li>
+                            <!--➀  item.messages の意味
+                            item は、親のループ（th:each="item : ${data}"）で取り出した Person オブジェクトの1件
+                            item.messages は、その Person が持っている メッセージ一覧（List<Message>）-->
+                            <!--➁ th:each="msg : ${item.messages}"
+                            「item.messages を 1件ずつ取り出して msg に代入してループする」 -->
+                            <!--➂<li th:text="${msg.content}"></li>
+                             msg は 1件の Message オブジェクトなので、その Person が投稿したメッセージ内容を一覧表示している：-->
+
+                             <!--全体の流れを簡単にまとめると
+                               item.messages　⇒　その人（Person）が持つメッセージ一覧
+                               th:each="msg : ${item.messages}"　⇒　メッセージを1つずつ取り出してループ
+                               ${msg.content}　⇒　メッセージの本文-->
+
+                               <!-- 結論
+                                 この部分は：「その人が持っている複数の Message を1つずつ取り出して、本文をリスト表示する」
+                                という構文です。-->
+                          </ul>
+                          </td>
                 </tr>
             </tbody>
         </table>
-   
-   
-    
-    <!-- データリストなど整形されたまま（改行含めて）表示する -->
-     <!-- preタグは「整形済テキスト（preformatted）の略で、改行や空白をそのまま画面に出したいときに使う」 -->
-
-     <!-- th:text⇒Javaから渡された値をHTMLに表示する -->
-      <!-- ${title}⇒Modelに入れた"title"の値を参照する -->
-       <!-- pre⇒改行や空白をそのまま出したい時につかう -->
-        
-     <!-- ${..}と書く理由⇒SpringがControllerからHTMLにデータを渡すとき、その「入れ物（Model）」の中身をここで取り出して表示する -->
-      <!-- └ControllerとHTMLをつなぐテンプレート処理 -->
-
 </body>
 </html>

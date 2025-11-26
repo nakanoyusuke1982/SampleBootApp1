@@ -82,11 +82,11 @@ public class Person {
     @Phone(onlyNumber=true)
     private String memo;
 
-    @OneToMany(mappedBy="Person")
+    @OneToMany(mappedBy="person")
     @Column(nullable = true)
     private List<Message> messages;
 
-    public List<Message> getMessage() {
+    public List<Message> getMessages() {
         return messages;
     }
 
